@@ -1,6 +1,6 @@
-const {networkConfig, developmentChains} = require("../helper-hardhat-config")
+const { networkConfig, developmentChains } = require("../helper-hardhat-config")
 const { network } = require("hardhat")
-const {verify} = require("../utils/verify")
+const { verify } = require("../utils/verify")
 
 module.exports = async ({ getNamedAccounts, deployments }) => {
     const { deploy, log } = deployments
@@ -14,20 +14,27 @@ module.exports = async ({ getNamedAccounts, deployments }) => {
     } else {
         ethUsdPriceFeedAddress = networkConfig[chainId]["ethUsdPriceFeed"]
     }
+
     const args = [ethUsdPriceFeedAddress]
+
     const fundMe = await deploy("FundMe", {
         from: deployer,
-        args: args, //put price feed address here
+        args: args,
         log: true,
         waitConfirmations: network.config.blockConfirmations || 1,
     })
 
-    if (!developmentChains.includes(network.name) &&
+    // ✅ This will show your deployed contract address clearly
+    log(`FundMe deployed at: ${fundMe.address}`)
+
+    if (
+        !developmentChains.includes(network.name) &&
         process.env.ETHERSCAN_API_KEY
     ) {
         await verify(fundMe.address, args)
     }
+
     log("--------------------------")
 }
 
-module.exports.tags = ["all","fundme"]
+module.exports.tags = ["all", "fundme"]
